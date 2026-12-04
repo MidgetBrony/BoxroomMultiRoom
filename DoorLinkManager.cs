@@ -55,8 +55,6 @@ namespace BoxroomMultiRoom
 
                 data.Links ??= new List<DoorLink>();
 
-                MelonLogger.Msg(
-                    $"[MultiRoom] Loaded {data.Links.Count} door link(s).");
             }
             catch (Exception ex)
             {
@@ -154,9 +152,6 @@ namespace BoxroomMultiRoom
 
             Save();
 
-            MelonLogger.Msg(
-                $"[MultiRoom] Linked {source.Key} -> {target.Key}" +
-                (twoWay ? " (two-way)." : "."));
         }
 
         /// <summary>

@@ -40,8 +40,6 @@ namespace BoxroomMultiRoom
                 return true;
             }
 
-            MelonLogger.Msg(
-                $"[MultiRoom] Door link triggered: {currentDoor.Key} -> {target.Key}");
 
             PendingTeleport.Set(target);
             Core.LoadSlot(target.Slot);

@@ -5,7 +5,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(BoxroomMultiRoom.Core), "Boxroom MultiRoom", "1.2.0", "MidgetBrony")]
+[assembly: MelonInfo(typeof(BoxroomMultiRoom.Core), "Boxroom MultiRoom", "1.2.1", "MidgetBrony")]
 [assembly: MelonGame(null, "BOXROOM")]
 
 namespace BoxroomMultiRoom
@@ -25,7 +25,6 @@ namespace BoxroomMultiRoom
         {
             Instance = this;
             DoorLinkManager.Initialize();
-            LoggerInstance.Msg($"MultiRoom initialized. Link file: {DoorLinkManager.LinkPath}");
         }
 
         /// <summary>
@@ -49,7 +48,6 @@ namespace BoxroomMultiRoom
                     return;
                 }
 
-                MelonLogger.Msg($"[MultiRoom] Loading Slot_{slot}...");
 
                 // SetSlot saves the room being left before changing slots.
                 SaveManager.Instance.SetSlot(slot);
@@ -104,9 +102,6 @@ namespace BoxroomMultiRoom
                     if (controller != null)
                         controller.enabled = true;
 
-                    MelonLogger.Msg(
-                        $"[MultiRoom] Arrived at Slot_{destination.Slot}, " +
-                        $"door ({destination.X},{destination.Y}) facing {destination.Facing}.");
 
                     PendingTeleport.Clear();
                     yield break;
