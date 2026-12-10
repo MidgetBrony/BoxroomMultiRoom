@@ -37,28 +37,41 @@ namespace BoxroomMultiRoom
                     value => CreateTwoWayLink = value)
                 .AddSpacer(12f);
 
-            List<int> slots = SaveManager.Instance?.GetAvailableSlots() ?? new List<int>();
+            AddRoomChoices(menu,source.Slot,SelectDestination);
+        menu.Show();
+    }
+
+    internal static void OpenRoomPicker(string title,int source,Action<int> select,Func<int,bool> eligible)
+    {
+        var picker=ModsUi.CreateMenu("Rusty.BoxroomMultiRoom.PickRoom",title,"Choose an existing BOXROOM room.");
+        picker.Eyebrow="MULTIROOM"; picker.CloseText="CANCEL";
+        AddRoomChoices(picker,source,slot=>{picker.Close();select(slot);},eligible);
+        picker.Show();
+    }
+
+    private static void AddRoomChoices(ModMenu picker,int source,Action<int> select,Func<int,bool> eligible=null)
+    {
+        List<int> slots = SaveManager.Instance?.GetAvailableSlots() ?? new List<int>();
             int destinationCount = 0;
             foreach (int slot in slots)
             {
-                if (slot == source.Slot)
+                if (slot == source || eligible?.Invoke(slot)==false)
                     continue;
 
                 int selectedSlot = slot;
                 destinationCount++;
-                menu.AddButton(
+                picker.AddButton(
                     GetRoomName(selectedSlot),
-                    () => SelectDestination(selectedSlot),
+                    () => select(selectedSlot),
                     "SLOT " + selectedSlot);
             }
 
             if (destinationCount == 0)
             {
-                menu.AddLabel(
+                picker.AddLabel(
                     "No other rooms were found. Create another room, then try again.");
             }
 
-            menu.Show();
         }
 
         public static void ShowMessage(string text)

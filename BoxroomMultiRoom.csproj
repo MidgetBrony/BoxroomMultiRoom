@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>netstandard2.1</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -6,8 +6,10 @@
 		<RootNamespace>BoxroomMultiRoom</RootNamespace>
 		<LangVersion>default</LangVersion>
 		<IsPackable>false</IsPackable>
-		<AssemblyVersion>1.2.1.0</AssemblyVersion>
-		<FileVersion>1.2.1.0</FileVersion>
+        <ModsPanelPath Condition="'$(ModsPanelPath)' == ''">$(GamePath)/Mods/ModsPanel.dll</ModsPanelPath>
+        <EnableMultiRoomV2 Condition="'$(EnableMultiRoomV2)' == ''">true</EnableMultiRoomV2>
+		<AssemblyVersion>2.0.0.0</AssemblyVersion>
+		<FileVersion>2.0.0.0</FileVersion>
 		<PlatformTarget>x64</PlatformTarget>
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<AssemblyName>BoxroomMultiRoom</AssemblyName>
@@ -437,7 +439,7 @@
 			<HintPath>$(GamePath)/MelonLoader\net35\MelonLoader.dll</HintPath>
 		</Reference>
 		<Reference Include="ModsPanel">
-			<HintPath>$(GamePath)/Mods/ModsPanel.dll</HintPath>
+			<HintPath>$(ModsPanelPath)</HintPath>
 			<Private>false</Private>
 		</Reference>
 		<Reference Include="0Harmony">
@@ -453,6 +455,16 @@
 
 	<ItemGroup>
 		<Compile Include="Core.cs" />
+        <Compile Include="ElevatorData.cs" />
+        <Compile Include="ElevatorRuntime.cs" />
+        <Compile Include="ElevatorRecess.cs" />
+        <Compile Include="ElevatorWallReadback.cs" />
+        <Compile Include="ApertureClip.cs" />
+        <Compile Include="ElevatorCatalogue.cs" />
+        <Compile Include="ElevatorCue.cs" />
+        <EmbeddedResource Include="ELEVATORS.md" LogicalName="MultiRoom.ElevatorCredits.md" Condition="'$(ElevatorModel)' != ''" />
+        <EmbeddedResource Include="$(ElevatorModel)" LogicalName="MultiRoom.ElevatorLanding.glb" Condition="'$(ElevatorModel)' != ''" />
+        <EmbeddedResource Include="$(ElevatorFoley)" LogicalName="MultiRoom.Elevator.wav" Condition="'$(ElevatorFoley)' != ''" />
 		<Compile Include="DoorInteractionPatch.cs" />
 		<Compile Include="DoorLinkManager.cs" />
 		<Compile Include="DoorModels.cs" />
@@ -461,6 +473,30 @@
 		<Content Include="Directory.Build.props" />
 	</ItemGroup>
 	
+    <PropertyGroup Condition="'$(EnableMultiRoomV2)' == 'true'">
+        <DefineConstants>$(DefineConstants);MULTIROOM_V2</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(EnableMultiRoomV2)' == 'true'">
+        <Compile Include="Runtime/NativeRoomFactory.cs" />
+        <Compile Include="Runtime/RoomGraph.cs" />
+        <Compile Include="Runtime/BuildingIndex.cs" />
+        <Compile Include="Runtime/NativeBuildingGeometry.cs" />
+        <Compile Include="Runtime/ArchitectureRules.cs" />
+        <Compile Include="Runtime/ResidentSeamFinishes.cs" />
+        <Compile Include="Runtime/ResidentSession.cs" />
+        <Compile Include="Runtime/MultiRoomStairs.cs" />
+        <Compile Include="Runtime/ResidentBuilding.cs" />
+
+        <Compile Include="Runtime/ResidentFurniture.cs" />
+        <Compile Include="Runtime/ResidentNativeTools.cs" />
+        <Compile Include="Runtime/ResidentStructureTools.cs" />
+        <Compile Include="Runtime/ResidentStairConnection.cs" />
+        <Compile Include="Runtime/ResidentStairCatalogue.cs" />
+        <Compile Include="ResidentRoomOwnership.cs" />
+        <Compile Include="Development/OwnedSaveSet.cs" />
+        <Compile Include="Development/NativeOwnedPropCapture.cs" />
+    </ItemGroup>
+
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(DeployToGame)' == 'true'">
 		<Exec Command="COPY &quot;$(TargetPath)&quot; &quot;$(GamePath)/Mods&quot;" />
 	</Target>

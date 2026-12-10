@@ -19,7 +19,13 @@ namespace BoxroomMultiRoom
         private static bool Prefix(Interactable_door __instance)
         {
             // Harmony injects the Interactable_door instance through __instance.
+#if MULTIROOM_V2
+            if (ResidentBuilding.SyncingDoors) return true;
+            bool shared=ResidentBuilding.SharedDoor(__instance,out DoorEndpoint currentDoor);
+            if (!shared && !DoorRuntime.TryResolve(__instance,out currentDoor))
+#else
             if (!DoorRuntime.TryResolve(__instance, out DoorEndpoint currentDoor))
+#endif
             {
                 return true;
             }
@@ -41,8 +47,11 @@ namespace BoxroomMultiRoom
             }
 
 
+#if MULTIROOM_V2
+            if(ResidentBuilding.OpenSharedDoor(__instance,currentDoor,target))return false;
+#endif
             PendingTeleport.Set(target);
-            Core.LoadSlot(target.Slot);
+            if(!Core.LoadSlot(target.Slot)) { PendingTeleport.Clear(); return true; }
 
             // Do not animate a door that is about to be unloaded.
             return false;
@@ -78,6 +87,9 @@ namespace BoxroomMultiRoom
             LinkMenu.ShowMessage(
                 $"Linked Slot_{source.Slot} door ({source.X},{source.Y}) " +
                 $"to Slot_{clickedDoor.Slot} door ({clickedDoor.X},{clickedDoor.Y}).");
+#if MULTIROOM_V2
+            ResidentBuilding.ReloadForNewConnection();
+#endif
         }
     }
 }
